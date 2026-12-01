@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: hp-youtube-clipper
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: CLIPS_DIR
+        value: /tmp/hp_clips
+      - key: CLIP_TTL_SECONDS
+        value: "3600"

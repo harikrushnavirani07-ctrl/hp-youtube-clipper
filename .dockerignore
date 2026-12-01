@@ -1,0 +1,10 @@
+.venv/
+clips/
+__pycache__/
+*.pyc
+*.bat
+.git/
+firebase.json
+.firebaserc
+DEPLOY.md
+render.yaml

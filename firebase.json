@@ -1,0 +1,25 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      ".venv/**",
+      "clips/**",
+      "__pycache__/**",
+      "app.py",
+      "requirements.txt",
+      "Dockerfile",
+      ".dockerignore",
+      "render.yaml",
+      "start_hp.bat",
+      "DEPLOY.md"
+    ],
+    "rewrites": [
+      {
+        "source": "/",
+        "destination": "/static/index.html"
+      }
+    ]
+  }
+}

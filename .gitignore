@@ -1,0 +1,9 @@
+.venv/
+clips/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+cookies.txt
+.firebaserc
