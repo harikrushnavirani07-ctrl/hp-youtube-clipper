@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HP – YouTube Video Cutter | Unlimited 4K MP4 &amp; 320kbps MP3, No Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Open+Sans:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">HP</span>
+        <span>HP</span>
+        <span class="brand-tag">Clipper</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#formats">Formats</a>
+        <a href="#my-clips">My Clips <span class="nav-count-badge" id="navClipsCount">0</span></a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="pill-unlimited"><span class="pill-dot"></span>No Login • Unlimited</span>
+        <a href="#top" class="btn btn-primary" onclick="document.getElementById('urlInput').focus()">Trim Now</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Interactive Clipper Studio -->
+  <section class="hero" id="top">
+    <div class="container">
+      <div class="hero-header">
+        <div class="hero-eyebrow">100% Free • No Sign-Up Required • Unlimited Use • 4K MP4 &amp; 320kbps MP3</div>
+        <h1><span>HP</span> YouTube Video Cutter</h1>
+        <p class="hero-sub">
+          Cut any YouTube video to the exact clip you want in original 4K MP4 quality or crisp 320kbps MP3 audio.
+          Zero re-encoding loss, no account or login, and unlimited downloads.
+        </p>
+      </div>
+
+      <div class="url-box-wrap">
+        <form class="url-form" id="urlForm">
+          <span class="url-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </span>
+          <input
+            type="url"
+            id="urlInput"
+            class="url-input"
+            placeholder="Paste YouTube video URL here (e.g. https://www.youtube.com/watch?v=...)"
+            required
+          />
+          <button type="button" id="clearUrlBtn" class="btn-clear" title="Clear URL">✕</button>
+          <button type="submit" id="loadVideoBtn" class="btn btn-primary btn-trim-submit">Trim</button>
+        </form>
+
+        <div class="quick-samples">
+          <span>Try sample:</span>
+          <button type="button" class="sample-chip" data-url="https://www.youtube.com/watch?v=jNQXAC9IVRw">Me at the zoo (19s)</button>
+          <button type="button" class="sample-chip" data-url="https://www.youtube.com/watch?v=aqz-KE-bpKQ">Big Buck Bunny 4K</button>
+        </div>
+      </div>
+
+      <div id="statusBanner" class="status-banner"></div>
+
+      <!-- Interactive Studio Card -->
+      <div id="studioCard" class="studio-card">
+        <div class="studio-topbar">
+          <div class="video-meta-head">
+            <img id="metaThumb" class="meta-thumb" src="" alt="Video thumbnail" />
+            <div>
+              <div id="metaTitle" class="meta-title">Loading video...</div>
+              <div class="meta-sub">
+                <span id="metaChannel">Channel</span>
+                <span>•</span>
+                <span id="metaDuration">00:00</span>
+                <span id="metaMaxQuality" class="quality-pill">4K Ready</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-mini" id="resetStudioBtn">Load Another Video</button>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Left: Player & Dual Slider -->
+          <div class="studio-player-col">
+            <div class="player-frame-wrap" id="playerWrap">
+              <div id="ytPlayerMount"></div>
+              <img id="playerFallbackImg" src="" alt="Video Preview" style="display:none;" />
+              <div id="playerFallbackNote" class="player-fallback-badge" style="display:none;">Preview thumbnail (use timestamps below to clip)</div>
+            </div>
+
+            <div class="timeline-panel">
+              <div class="timeline-head">
+                <span>Interactive Clip Range</span>
+                <span class="clip-len-badge" id="clipDurationLabel">Length: 00:00</span>
+              </div>
+
+              <div class="range-slider-wrap">
+                <div class="range-track-bg"></div>
+                <div class="range-track-fill" id="rangeFill"></div>
+                <input type="range" id="rangeStart" class="range-input" min="0" max="100" step="0.5" value="0" />
+                <input type="range" id="rangeEnd" class="range-input" min="0" max="100" step="0.5" value="10" />
+              </div>
+
+              <div class="timeline-actions">
+                <button type="button" class="btn-mini" id="setStartCurrentBtn">Set Start = Playhead</button>
+                <button type="button" class="btn-mini" id="setEndCurrentBtn">Set End = Playhead</button>
+                <button type="button" class="btn-mini" id="previewClipBtn">▶ Preview Clip Range</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Timestamps, Format, Quality & Export -->
+          <div class="studio-controls-col">
+            <div>
+              <span class="control-label">1. Exact Start &amp; End Time</span>
+              <div class="ts-grid">
+                <div class="ts-box">
+                  <div class="ts-box-head">
+                    <span>Start Time</span>
+                    <span>HH:MM:SS</span>
+                  </div>
+                  <div class="ts-input-row">
+                    <button type="button" class="nudge-btn" data-target="start" data-delta="-1">-1s</button>
+                    <input type="text" id="startText" class="ts-input" value="00:00" />
+                    <button type="button" class="nudge-btn" data-target="start" data-delta="1">+1s</button>
+                  </div>
+                </div>
+
+                <div class="ts-box">
+                  <div class="ts-box-head">
+                    <span>End Time</span>
+                    <span>HH:MM:SS</span>
+                  </div>
+                  <div class="ts-input-row">
+                    <button type="button" class="nudge-btn" data-target="end" data-delta="-1">-1s</button>
+                    <input type="text" id="endText" class="ts-input" value="00:10" />
+                    <button type="button" class="nudge-btn" data-target="end" data-delta="1">+1s</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <span class="control-label">2. Output Format (Video &amp; Audio)</span>
+              <div class="format-pills" id="formatPills">
+                <button type="button" class="format-pill active" data-fmt="mp4">
+                  <strong>MP4 <span class="badge-hot">MAX 4K</span></strong>
+                  <span>Highest Video</span>
+                </button>
+                <button type="button" class="format-pill" data-fmt="mp3">
+                  <strong>MP3 <span class="badge-hot">320K</span></strong>
+                  <span>Highest Audio</span>
+                </button>
+                <button type="button" class="format-pill" data-fmt="webm">
+                  <strong>WebM</strong>
+                  <span>Compact Video</span>
+                </button>
+                <button type="button" class="format-pill" data-fmt="m4a">
+                  <strong>M4A</strong>
+                  <span>Apple Audio</span>
+                </button>
+                <button type="button" class="format-pill" data-fmt="ogg">
+                  <strong>OGG</strong>
+                  <span>Open Audio</span>
+                </button>
+                <button type="button" class="format-pill" data-fmt="opus">
+                  <strong>Opus</strong>
+                  <span>Hi-Fi Stream</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="qualityWrap">
+              <label class="control-label" for="qualitySelect">3. Video Resolution</label>
+              <select id="qualitySelect" class="select-field">
+                <option value="best">Highest Available Quality (Auto Max 4K / 8K)</option>
+              </select>
+            </div>
+
+            <div id="rawCopyWrap" class="toggle-row">
+              <div>
+                <strong>Original Raw Quality (No Re-encoding)</strong>
+                <small>Keeps untouched source video frames for 4K/HD speed</small>
+              </div>
+              <input type="checkbox" id="rawCopyCheck" checked style="width:18px;height:18px;accent-color:#5271ff;" />
+            </div>
+
+            <button type="button" id="createClipBtn" class="btn btn-primary btn-create-clip">
+              Create Highest Quality Clip
+            </button>
+
+            <!-- Live Job Progress & Instant Download -->
+            <div id="jobBox" class="job-box">
+              <div class="job-progress-head">
+                <span id="jobStage">Processing...</span>
+                <span id="jobPct">0%</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="jobProgressBar"></div>
+              </div>
+              <div id="jobResultArea" style="display:none;">
+                <div class="job-result-media" id="jobMediaPreview"></div>
+                <div class="job-result-actions">
+                  <span id="jobFileInfo" style="font-size:0.82rem;color:var(--muted);font-weight:600;"></span>
+                  <a id="jobDownloadLink" class="btn btn-success" href="#" download>⬇ Download Clip</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Strip -->
+  <section class="stats-strip">
+    <div class="container stats-grid">
+      <div class="stat-item">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Unlimited Clips / Day</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4K / 8K</div>
+        <div class="stat-label">Max MP4 Resolution</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">320 kbps</div>
+        <div class="stat-label">Max MP3 Audio</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Sign-Ups or Logins Needed</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head">
+        <h2>Features</h2>
+        <p>Powerful features built into HP to simplify and supercharge your clipping workflow — completely free.</p>
+      </div>
+      <div class="cards-4">
+        <div class="feature-card">
+          <div class="icon-badge">⚡</div>
+          <h3>Quick Processing</h3>
+          <p>Downloads only the exact timestamp segment you select, cutting processing wait times down to seconds.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-badge">🎬</div>
+          <h3>Highest 4K &amp; 320k Quality</h3>
+          <p>Download untouched raw MP4 video up to 4K/8K or studio-grade 320kbps MP3 audio with zero paywalls.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-badge">🔓</div>
+          <h3>No Sign-Up, Unlimited</h3>
+          <p>Zero accounts, zero logins, zero daily clip caps, and zero watermarks. Cut as many clips as you want.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-badge">📉</div>
+          <h3>Bandwidth Saving</h3>
+          <p>Skip downloading gigabytes of full videos. Grab only the seconds you actually need for edits or shares.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section section-alt" id="how-it-works">
+    <div class="container">
+      <div class="section-head">
+        <h2>How to Cut and Download YouTube Videos</h2>
+        <p>Three simple steps to trim any YouTube video and download just the clip you need.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Paste YouTube URL</h3>
+          <p>Copy the link of any public YouTube video and paste it into the HP input field above.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>Select Time Range</h3>
+          <p>Drag the dual-handle timeline slider or enter exact timestamps down to the second.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Download MP4 or MP3</h3>
+          <p>Pick MP4 (up to 4K) or MP3 (320kbps), click Create, and download your clip instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Table & VS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>HP vs Other YouTube Download Tools</h2>
+        <p>Most tools lock 4K behind paywalls or force you to download the whole video first. HP gives you everything unlocked.</p>
+      </div>
+
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>HP Clipper</th>
+              <th>Typical Tool</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Trim Before Downloading</td><td class="check-yes">✓ Yes</td><td class="check-no">✕ No</td></tr>
+            <tr><td>No Sign-Up / No Login Required</td><td class="check-yes">✓ Always Free</td><td class="check-no">✕ Paywall / Account</td></tr>
+            <tr><td>Unlimited Daily Clips</td><td class="check-yes">✓ Unlimited</td><td class="check-no">✕ Daily Cap</td></tr>
+            <tr><td>Highest 4K MP4 &amp; 320kbps MP3</td><td class="check-yes">✓ Included Free</td><td class="check-no">✕ Pro Only</td></tr>
+            <tr><td>No Watermarks</td><td class="check-yes">✓ Clean Output</td><td class="check-no">✕ Branded</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="vs-grid">
+        <div class="vs-card bad">
+          <div>Full Video Download</div>
+          <div class="vs-size">~1.8 GB</div>
+          <ul class="vs-list">
+            <li>✕ Takes 10–30 min to download</li>
+            <li>✕ Requires heavy editing software</li>
+            <li>✕ Wastes storage on footage you skip</li>
+            <li>✕ Needs slow re-export after trimming</li>
+          </ul>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="vs-card hp">
+          <div>HP Instant Clip</div>
+          <div class="vs-size">~4 MB</div>
+          <ul class="vs-list">
+            <li>✓ Ready to download in seconds</li>
+            <li>✓ Runs directly in your browser</li>
+            <li>✓ Only the exact segment you want</li>
+            <li>✓ Highest MP4 4K &amp; MP3 320kbps quality</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 Formats -->
+  <section class="section section-alt" id="formats">
+    <div class="container">
+      <div class="section-head">
+        <h2>6 Formats to Download Your YouTube Clip</h2>
+        <p>Click any format below to select it in HP. All formats are unlocked with highest quality and zero limits.</p>
+      </div>
+      <div class="formats-grid">
+        <div class="format-card" data-pick-fmt="mp4">
+          <div class="format-card-top"><span class="format-ext">MP4</span><span class="format-tag">Most Popular</span></div>
+          <h3>Highest Quality Video (Up to 4K)</h3>
+          <p>Universal video format with untouched raw video stream and 320k AAC audio for every device.</p>
+        </div>
+        <div class="format-card" data-pick-fmt="mp3">
+          <div class="format-card-top"><span class="format-ext">MP3</span><span class="format-tag">Best for Audio</span></div>
+          <h3>320 kbps Studio Audio</h3>
+          <p>Extract pure MP3 audio at maximum 320kbps bitrate. Ideal for music, podcasts, and voiceovers.</p>
+        </div>
+        <div class="format-card" data-pick-fmt="webm">
+          <div class="format-card-top"><span class="format-ext">WebM</span><span class="format-tag">Video</span></div>
+          <h3>VP9 / AV1 Web Video</h3>
+          <p>Smaller file size than MP4 while preserving high visual sharpness for web embeds and sharing.</p>
+        </div>
+        <div class="format-card" data-pick-fmt="m4a">
+          <div class="format-card-top"><span class="format-ext">M4A</span><span class="format-tag">Audio</span></div>
+          <h3>Apple-Native AAC Audio</h3>
+          <p>High-efficiency audio format great for iPhone, iPad, Mac, and mobile editing apps.</p>
+        </div>
+        <div class="format-card" data-pick-fmt="ogg">
+          <div class="format-card-top"><span class="format-ext">OGG</span><span class="format-tag">Audio</span></div>
+          <h3>Open-Source Vorbis Audio</h3>
+          <p>Widely supported open audio container for Linux, game engines, and web media players.</p>
+        </div>
+        <div class="format-card" data-pick-fmt="opus">
+          <div class="format-card-top"><span class="format-ext">Opus</span><span class="format-tag">Audio</span></div>
+          <h3>Next-Gen Hi-Fi Codec</h3>
+          <p>Transparent audio fidelity at ultra-compact file sizes for streaming and archival.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- My Clips Library -->
+  <section class="section" id="my-clips">
+    <div class="container">
+      <div class="section-head">
+        <h2>My Clips</h2>
+        <p>All clips you cut with HP are saved locally here for instant replay and unlimited re-downloading.</p>
+      </div>
+      <div id="clipsContainer" class="clips-grid"></div>
+    </div>
+  </section>
+
+  <!-- Use Cases -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Use Cases</h2>
+        <p>Explore endless ways creators, students, and editors use HP every day.</p>
+      </div>
+      <div class="use-cases-grid">
+        <div class="use-case-pill"><span class="use-case-dot"></span>Social Media Clips</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Memes Sharing</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Sharing Highlights</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Archiving Moments</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Content Creation</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Educational Snippets</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Presentations &amp; Pitches</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Research &amp; Analysis</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Event Highlights</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Tutorial Creation</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Podcast MP3 Snippets</div>
+        <div class="use-case-pill"><span class="use-case-dot"></span>Music Sampling</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <h2>Frequently Asked Questions</h2>
+        <p>Everything you need to know about cutting highest quality YouTube clips with HP.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item open">
+          <button type="button" class="faq-q">Do I need to sign up or log in to use HP? <span class="faq-chevron">▾</span></button>
+          <div class="faq-a">No. HP requires zero sign-up, zero login, and zero API keys. Open the page, paste any public YouTube link, and start clipping immediately.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">Is there any daily limit on how many clips I can create? <span class="faq-chevron">▾</span></button>
+          <div class="faq-a">None at all. HP provides completely unlimited clips with no daily caps, no cooldown timers, and no subscription tiers.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">What is the maximum quality for MP4 and MP3 downloads? <span class="faq-chevron">▾</span></button>
+          <div class="faq-a">MP4 downloads default to the highest resolution available on the video (up to 4K 2160p / 8K 60fps raw stream copy with 320k AAC audio). MP3 downloads extract the highest audio stream encoded at 320 kbps.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">Does HP download the full video first? <span class="faq-chevron">▾</span></button>
+          <div class="faq-a">No. HP requests only the exact start-to-end time segment you select, saving bandwidth and finishing in seconds.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="final-cta">
+    <div class="container">
+      <h2>Ready to Cut Your First Clip with HP?</h2>
+      <p>No sign-up. No login. Unlimited 4K MP4 &amp; 320kbps MP3 downloads right in your browser.</p>
+      <a href="#top" class="btn btn-primary" style="padding:14px 32px;font-size:1.05rem;" onclick="document.getElementById('urlInput').focus()">Start Clipping Now</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <strong>HP®</strong> — Unlimited YouTube Video &amp; Audio Clipper • No Sign-Up Required • MP4 4K &amp; MP3 320kbps
+    </div>
+  </footer>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="/static/config.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
